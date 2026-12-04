@@ -1,0 +1,50 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미로 · WebGL 미로 편집기</title><link rel="stylesheet" href="style.css">
+<script defer src="Common/MV.js"></script><script defer src="rules.js"></script><script defer src="scene.js"></script><script defer src="game.js"></script><script defer src="app.js"></script></head><body>
+<header class="bar"><nav class="bar-inner" aria-label="주 메뉴">
+  <button type="button" id="homeButton" class="home-link">메인 화면</button>
+  <button type="button" id="loadMaze" class="subtle" hidden>저장한 미로 열기</button>
+</nav></header>
+<main>
+<section id="home" class="home-menu" aria-labelledby="homeTitle">
+  <h1 id="homeTitle">미로</h1>
+  <div class="mode-options">
+    <button type="button" id="quickPlay" class="mode-card" aria-labelledby="quickPlayTitle" aria-describedby="quickPlayDetail">
+      <strong id="quickPlayTitle">기존 미로 플레이</strong>
+      <span id="quickPlayDetail">완성된 16 × 16 미로에서 포탈을 찾아보세요.</span>
+      <span class="mode-arrow" aria-hidden="true">→</span>
+    </button>
+    <button type="button" id="designMaze" class="mode-card" aria-labelledby="designTitle" aria-describedby="designDetail">
+      <strong id="designTitle">직접 배치</strong>
+      <span id="designDetail">시작점과 출구를 정하고 벽을 그려 보세요.</span>
+      <span class="mode-arrow" aria-hidden="true">→</span>
+    </button>
+  </div>
+  <p id="homeNotice" role="status" hidden></p>
+</section>
+<section id="editor" hidden>
+<div class="heading"><div><h1 tabindex="-1">미로 설계</h1><p>격자에 벽을 배치하고, 완성한 미로를 직접 걸어 보세요.</p></div></div>
+<ol class="steps" aria-label="미로 제작 순서"><li>공간 크기</li><li>시작점 · 출구</li><li>벽 배치</li><li>완성</li></ol>
+<div class="workspace"><article class="board-card"><div class="card-title"><h2>평면도</h2><span class="dim" id="dim"></span></div>
+<div class="board-area"><div class="plot"><div id="xAxis" class="axis axis-x" aria-hidden="true"></div><div id="yAxis" class="axis axis-y" aria-hidden="true"></div><div id="grid" role="group" aria-label="미로 격자"></div></div></div>
+<div class="legend"><span><i class="start"></i>시작점</span><span><i class="end"></i>출구</span><span><i class="wall"></i>벽</span><span class="axis-note">한 칸 = 1단위</span></div></article>
+<aside><section class="controls"><div id="sizePanel"><h2>공간 크기</h2><p class="hint">가로와 세로를 각각 10~40칸으로 정하세요.</p>
+<form id="sizeForm"><div class="fields"><label>가로<input type="number" id="width" min="10" max="40" required value="16"></label><label>세로<input type="number" id="height" min="10" max="40" required value="16"></label></div><button id="applySize" class="primary wide">크기 확정 <span>→</span></button></form></div>
+<div id="pointsPanel" hidden><h2 id="pointTitle"></h2><p class="hint" id="pointPrompt"></p></div>
+<div id="wallsPanel" hidden><h2>벽 배치</h2><div class="tools"><button id="paintTool">배치 · 제거</button><button id="selectTool">벽 수정</button></div>
+<p class="hint" id="toolHint"></p><div id="blockForm" hidden>
+<div class="fields"><label>열<input id="blockX" type="number" min="1"></label><label>행<input id="blockZ" type="number" min="1"></label></div>
+<div class="fields"><label>가로 (칸)<input id="blockW" type="number" min="1"></label><label>세로 (칸)<input id="blockD" type="number" min="1"></label></div>
+<div class="fields"><label>높이<input id="blockH" type="number" min=".5" max="3" step=".1"></label><label>벽 색상<input id="blockColor" type="color" value="#597568"></label></div>
+<button id="changeBlock" class="secondary wide">선택한 벽에 적용</button></div>
+<div class="route" id="routeStatus" role="status"></div><button id="confirmMaze" class="primary wide">미로 확정 <span>→</span></button><button id="changePoints" class="text-button">시작점 · 출구 다시 지정</button></div>
+<div id="readyPanel" hidden><h2>미로 완성</h2><p class="hint">시작점에서 출구까지 걸어갈 수 있어요.</p><button id="playMaze" class="primary wide">▶　플레이</button><button id="saveMaze" class="secondary wide">이 브라우저에 저장</button><button id="resumeEdit" class="text-button">벽 배치로 돌아가기</button></div>
+<p id="notice" role="status" hidden></p></section>
+<section class="stats"><h2>설계 정보</h2><dl><div><dt>공간 크기</dt><dd id="statSize">—</dd></div><div><dt>배치한 벽</dt><dd id="statWalls">0개</dd></div><div><dt>최단 거리</dt><dd id="statDist">—</dd></div></dl><button id="newMaze" class="text-button" hidden>공간 크기 다시 정하기</button></section></aside></div>
+</section><section id="play" hidden><div class="heading"><div><h1>미로 탐색</h1><p>미로를 걸어 청록색 포탈에 도착하세요.</p></div><button id="backEdit" class="secondary">편집으로</button></div>
+<div class="viewport"><canvas id="scene" tabindex="0" aria-label="1인칭 미로 탐색 화면"></canvas><div class="mini"><div>미니맵</div><canvas id="minimap" width="170" height="170" aria-label="탐색한 칸 지도"></canvas></div><div class="clock"><span>탐색 시간</span><strong id="timer">00:00</strong></div>
+<div id="winPanel" class="win" role="status" hidden><div><h2>출구에 도착했어요!</h2><p id="winTime"></p><button id="replay" class="primary">다시 플레이</button><button id="winEdit" class="secondary">편집으로</button></div></div></div>
+<div id="hintState" class="play-hint" role="status">3분이 지나면 출구까지의 최단 경로가 바닥과 미니맵에 표시됩니다.</div>
+<div class="play-controls"><p><b>W A S D / 방향키</b> 이동　 <b>화면 드래그</b> 상하좌우 둘러보기　 <b>Q / E</b> 좌우 회전</p><details><summary>조명 설정</summary><div class="fields"><label>방향<input id="lightAngle" type="range" min="-180" max="180" value="35"></label><label>밝기<input id="brightness" type="range" min="10" max="100" value="85"></label></div></details></div>
+<div class="pad" aria-label="터치 이동"><button data-move="left" aria-label="왼쪽 이동">←</button><button data-move="forward" aria-label="앞으로 이동">↑</button><button data-move="back" aria-label="뒤로 이동">↓</button><button data-move="right" aria-label="오른쪽 이동">→</button></div></section></main></body></html>
+
