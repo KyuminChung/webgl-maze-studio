@@ -35,6 +35,7 @@ python -m http.server 8000 --bind 127.0.0.1
 | 터치 이동 버튼 | 터치 화면에서 앞뒤·좌우 이동 |
 
 걸어갈수록 미니맵에 주변 지형이 드러납니다. 탐색 시간이 **3분**을 넘기면 현재 위치에서 출구까지의 최단 경로가 바닥과 미니맵에 주황색으로 표시됩니다. 다른 칸으로 이동하면 안내 경로도 갱신됩니다. 화면 아래 **조명 설정**에서 빛의 방향과 밝기를 바꿀 수 있습니다.
+
 <img width="2492" height="1294" alt="shortest-path" src="https://github.com/user-attachments/assets/79d3f82c-64f1-40c2-bcaf-e0e1a00e1d85" />
 
 
